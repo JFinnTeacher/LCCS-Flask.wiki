@@ -12,6 +12,7 @@ ALT1 asks you to build an **interactive information system**. In this course, th
 
 | If you want to... | Go to |
 | --- | --- |
+| Set up your project folder, files and libraries the right way | [[First Steps]] |
 | Install Flask and run your first example | [[Getting Started with Flask]] |
 | Understand routes, templates and how data reaches a web page | [[How Flask Works]] |
 | Find the HTML and JavaScript examples | [[HTML and JavaScript Examples]] |

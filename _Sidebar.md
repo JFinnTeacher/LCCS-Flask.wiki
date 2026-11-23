@@ -1,6 +1,7 @@
 **LCCS Flask Wiki**
 
 - [[Home]]
+- [[First Steps]]
 - [[Getting Started with Flask]]
 - [[How Flask Works]]
 - [[HTML and JavaScript Examples]]
