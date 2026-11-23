@@ -26,3 +26,7 @@ All the sample code and example sites are in the main repository:
 - [BasicFlaskExample](https://github.com/JFinnTeacher/LCCS-Flask/tree/main/BasicFlaskExample): a minimal Flask app that reads from and writes to a CSV file
 
 This wiki will be updated with more guides and information as the course goes on.
+
+## About this wiki
+
+Claude, an AI assistant made by Anthropic, was used as an aide in creating this wiki. All content has been reviewed by the teacher.
