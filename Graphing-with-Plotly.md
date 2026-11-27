@@ -215,6 +215,339 @@ Press **F12** and open the **Console** tab to see JavaScript errors.
 
 **Tip:** this page uses Plotly **2.35.2**. In Plotly 3 and later, a title must be written as `title: { text: "Hours" }` instead of `title: "Hours"`. If you change the version in the `<script>` tag and your titles disappear, this is why.
 
+## Things to try
+
+Once the Screen Time Tracker works, try these changes to `tracker.html` and `script.js`. Each one teaches a new idea. They start small and get harder, and later ones build on earlier ones.
+
+**Before you start:** make a copy of your working `tracker.html` and `script.js`, so you can always go back. After each change, open the page, add 3 or 4 days of data and check it works. If it doesn't, press **F12** and look at the **Console** tab.
+
+### Level 1: Small changes
+
+#### 1. Choose the day from a drop-down list
+
+**You'll learn:** the `<select>` element, and why controlling the input gives you cleaner data.
+
+At the moment the user can type `Monday`, `monday` or `Mon`, and Plotly treats them as three different days. A drop-down list stops that.
+
+**In `tracker.html`**, replace the day text box with:
+
+```html
+<label for="dayInput">Day:</label>
+<select id="dayInput" required>
+    <option value="">-- Choose a day --</option>
+    <option>Monday</option>
+    <option>Tuesday</option>
+    <option>Wednesday</option>
+    <option>Thursday</option>
+    <option>Friday</option>
+    <option>Saturday</option>
+    <option>Sunday</option>
+</select>
+```
+
+**In `script.js`:** no change needed. `.value` works on a `<select>` just like a text box.
+
+**Think about it:** why does the first option have `value=""`? What happens if you remove `required`?
+
+#### 2. Sort the bars from highest to lowest
+
+**You'll learn:** changing how the graph looks through the **layout**, without touching your data.
+
+**In `script.js`**, change the `xaxis` line in the layout:
+
+```javascript
+xaxis: { title: "Day", categoryorder: "total descending" },
+```
+
+Try `"total ascending"` and `"category ascending"` (alphabetical) too.
+
+#### 3. Better hover labels
+
+**You'll learn:** Plotly's `hovertemplate`, and building another parallel list.
+
+**In `script.js`**, inside `drawGraph()`, build a list of labels in the same loop that builds the colours:
+
+```javascript
+let colours = [];
+let dayTypes = [];
+for (let i = 0; i < schoolDays.length; i++) {
+    if (schoolDays[i] === true) {
+        colours.push("royalblue");
+        dayTypes.push("School day");
+    } else {
+        colours.push("orange");
+        dayTypes.push("Not a school day");
+    }
+}
+```
+
+Then add two lines to the trace:
+
+```javascript
+let trace = {
+    x: days,
+    y: hours,
+    type: "bar",
+    marker: { color: colours },
+    customdata: dayTypes,
+    hovertemplate: "%{x}<br>%{y} hours<br>%{customdata}<extra></extra>"
+};
+```
+
+`%{x}`, `%{y}` and `%{customdata}` are replaced by each bar's values. `<br>` starts a new line. `<extra></extra>` hides the small grey box Plotly normally adds.
+
+### Level 2: New features
+
+#### 4. Add a target line
+
+**You'll learn:** drawing **shapes** in the layout, and redrawing the graph when a different input changes.
+
+**In `tracker.html`**, add this **above** the `<form>`. It goes outside the form so that `this.reset()` doesn't clear it.
+
+```html
+<label for="targetInput">Daily target (hours):</label>
+<input type="number" id="targetInput" min="0" max="24" step="0.5" value="2">
+```
+
+**In `script.js`**, read the target at the start of `drawGraph()`:
+
+```javascript
+let target = Number(document.getElementById("targetInput").value);
+```
+
+Add a `shapes` list to the layout. A shape with `xref: "paper"` and `x0: 0` to `x1: 1` stretches across the whole width of the graph.
+
+```javascript
+let layout = {
+    title: "Daily Screen Time (blue = school day, orange = not)",
+    xaxis: { title: "Day" },
+    yaxis: { title: "Hours" },
+    shapes: [{
+        type: "line",
+        xref: "paper",
+        x0: 0,
+        x1: 1,
+        y0: target,
+        y1: target,
+        line: { color: "red", dash: "dash" }
+    }]
+};
+```
+
+Finally, add this at the bottom of `script.js`, so the line moves as soon as the target changes:
+
+```javascript
+document.getElementById("targetInput").addEventListener("input", drawGraph);
+```
+
+**Think about it:** `drawGraph` has no `()` after it here. Why not? What would happen if you added them?
+
+#### 5. Colour the days that go over the target
+
+**You'll learn:** `else if`, and why the **order** of conditions matters.
+
+Do Task 4 first. Then **in `script.js`**, change the `if` inside the colour loop of `drawGraph()`:
+
+```javascript
+if (hours[i] > target) {
+    colours.push("crimson");
+} else if (schoolDays[i] === true) {
+    colours.push("royalblue");
+} else {
+    colours.push("orange");
+}
+```
+
+`let target = ...` must come **before** the loop. Update the graph title to explain the new colour.
+
+**Think about it:** what happens if you swap the first two conditions? Try it and see which days turn red.
+
+#### 6. Show the highest day and the total
+
+**You'll learn:** finding the biggest value in a list **and where it is**, and writing results onto the page.
+
+**In `tracker.html`**, add a paragraph under the graph:
+
+```html
+<p id="stats"></p>
+```
+
+**In `script.js`**, add this function:
+
+```javascript
+function showStats() {
+    let total = 0;
+    let maxIndex = 0;
+
+    for (let i = 0; i < hours.length; i++) {
+        total = total + hours[i];
+        if (hours[i] > hours[maxIndex]) {
+            maxIndex = i;
+        }
+    }
+
+    document.getElementById("stats").innerText =
+        "Total: " + total + " hours over " + days.length + " days. " +
+        "Highest: " + days[maxIndex] + " (" + hours[maxIndex] + " hours).";
+}
+```
+
+Call `showStats();` in the submit listener, just after `drawGraph();`.
+
+The loop remembers the **position** (`maxIndex`) of the biggest value, not the value itself. Then it can use the same position to find the matching day in the `days` list.
+
+**Extend it:** add the lowest day as well, and how many days went over the target.
+
+#### 7. An Undo button
+
+**You'll learn:** `pop()`, and keeping parallel lists in step.
+
+**In `tracker.html`**, add a button **after** the `</form>`:
+
+```html
+<button type="button" id="undoBtn">Undo last entry</button>
+```
+
+`type="button"` means it doesn't submit the form.
+
+**In `script.js`**, add:
+
+```javascript
+document.getElementById("undoBtn").addEventListener("click", function () {
+    if (days.length > 0) {
+        days.pop();
+        hours.pop();
+        schoolDays.pop();
+        drawGraph();
+    }
+});
+```
+
+`pop()` removes the last item in a list. You must pop **every** list, or the days, hours and colours stop lining up.
+
+**Think about it:** why check `days.length > 0` first? If you did Task 6, what else needs to be updated here?
+
+### Level 3: Challenges
+
+#### 8. A second graph: hours on school days compared with other days
+
+**You'll learn:** having two graphs on one page, and adding up values in groups.
+
+**In `tracker.html`**, add a second empty `div` under the first:
+
+```html
+<div id="pieGraph"></div>
+```
+
+**In `script.js`**, add this function and call `drawPie();` just after `drawGraph();`:
+
+```javascript
+function drawPie() {
+    let schoolHours = 0;
+    let otherHours = 0;
+
+    for (let i = 0; i < hours.length; i++) {
+        if (schoolDays[i] === true) {
+            schoolHours = schoolHours + hours[i];
+        } else {
+            otherHours = otherHours + hours[i];
+        }
+    }
+
+    let trace = {
+        labels: ["School days", "Other days"],
+        values: [schoolHours, otherHours],
+        type: "pie",
+        marker: { colors: ["royalblue", "orange"] }
+    };
+
+    let layout = { title: "Total Hours: School Days vs Other Days" };
+
+    Plotly.newPlot("pieGraph", [trace], layout);
+}
+```
+
+A pie chart uses `marker.colors` (with an **s**), one colour per slice. A bar chart uses `marker.color`.
+
+#### 9. Add a running average line to the bar chart
+
+**You'll learn:** putting two different types of trace on one graph, and using a **running total** (an accumulator).
+
+**In `script.js`**, inside `drawGraph()`, before `Plotly.newPlot`, work out the average so far after each day:
+
+```javascript
+let runningAverage = [];
+let total = 0;
+for (let i = 0; i < hours.length; i++) {
+    total = total + hours[i];
+    runningAverage.push(total / (i + 1));
+}
+
+let averageTrace = {
+    x: days,
+    y: runningAverage,
+    type: "scatter",
+    mode: "lines+markers",
+    name: "Running average",
+    line: { color: "black" }
+};
+```
+
+Give the bar trace a name too (`name: "Hours",`), then draw both traces:
+
+```javascript
+Plotly.newPlot("graph", [trace, averageTrace], layout);
+```
+
+Plotly adds a legend automatically when there's more than one trace.
+
+**Think about it:** why is it `i + 1` and not `i`?
+
+#### 10. Remember the data when the page is refreshed
+
+**You'll learn:** saving data in the browser with `localStorage`, and converting lists to text with **JSON**.
+
+At the moment, refreshing the page loses everything. `localStorage` can only store text, so `JSON.stringify` turns the lists into text and `JSON.parse` turns them back.
+
+**In `script.js`**, add a save function:
+
+```javascript
+function saveData() {
+    let data = { days: days, hours: hours, schoolDays: schoolDays };
+    localStorage.setItem("screenTime", JSON.stringify(data));
+}
+```
+
+Call `saveData();` in the submit listener after `drawGraph();`. If you did Task 7, call it in the Undo listener too.
+
+Then add this **just below** the three `let` lists at the top of the file, to load any saved data when the page opens:
+
+```javascript
+let saved = localStorage.getItem("screenTime");
+if (saved !== null) {
+    let data = JSON.parse(saved);
+    days = data.days;
+    hours = data.hours;
+    schoolDays = data.schoolDays;
+    drawGraph();
+}
+```
+
+If you did Tasks 6 or 8, call `showStats();` and `drawPie();` here as well, after `drawGraph();`.
+
+To start again, open the Console (**F12**) and type `localStorage.clear()`.
+
+**Know the limits:** this data is saved only in **this browser on this computer**. Another user, or another computer, won't see it. To store data properly for your ALT1 project, save it on the server in a CSV file using Flask. See [[How Flask Works]].
+
+### Challenges with no code given
+
+Use what you've learned above to try these on your own:
+
+- **Let the user choose the graph type.** Add a `<select>` with Bar and Line options, and use its value when building the trace. Hint: a line graph is `type: "scatter"` with `mode: "lines+markers"`.
+- **Stop impossible weeks.** Show a message if the user enters more than 7 days, and don't add the extra day.
+- **Count the days.** Show how many school days and how many other days have been entered, under the graph.
+- **Change the scenario.** Turn the tracker into a study tracker, sleep diary or fitness log, with your own inputs, lists, colours and labels.
+
 ## Types of graph Plotly can draw
 
 Plotly can draw many types of graph. You choose one by setting `type` in the trace. The ones most useful for ALT1 are in the first table.
