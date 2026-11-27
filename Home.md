@@ -16,6 +16,7 @@ ALT1 asks you to build an **interactive information system**. In this course, th
 | Install Flask and run your first example | [[Getting Started with Flask]] |
 | Understand routes, templates and how data reaches a web page | [[How Flask Works]] |
 | Find the HTML and JavaScript examples | [[HTML and JavaScript Examples]] |
+| Draw an interactive graph from user input with JavaScript | [[Graphing with Plotly]] |
 | Fix an error such as "500 Internal Server Error" | [[Fixing Common Errors]] |
 
 ## Sample code

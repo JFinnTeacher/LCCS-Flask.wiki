@@ -18,6 +18,8 @@ All examples are in [Assets/HTML_JS Example Files](https://github.com/JFinnTeach
 | `exampleCafe.html` | A styled example site |
 | `interactiveExamples.html` | Several interactive elements on one page |
 
+For a step-by-step guide to the Screen Time Tracker, see [[Graphing with Plotly]].
+
 ## Using JavaScript in a Flask project
 
 Put your `.js` file in the `static/` folder and link it from your template:
